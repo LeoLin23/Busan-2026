@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#eeeae2" />
+  <meta name="description" content="釜山四天三夜旅行行程表" />
+  <title>釜山四天三夜｜Travel Planner</title>
+  <style>
+    :root {
+      --paper: #f3f0e9;
+      --paper-deep: #e9e4da;
+      --ink: #454842;
+      --muted: #85877f;
+      --line: #ddd8cd;
+      --sage: #aab6a3;
+      --sage-deep: #71816f;
+      --blue: #a9b9c2;
+      --blue-deep: #637d8b;
+      --rose: #c8aaa5;
+      --rose-deep: #926f69;
+      --mustard: #c9b995;
+      --white: #fbfaf7;
+      --shadow: 0 12px 34px rgba(74, 70, 60, .07);
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 0%, rgba(201,185,149,.16), transparent 28rem),
+        radial-gradient(circle at 100% 20%, rgba(169,185,194,.18), transparent 30rem),
+        var(--paper);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      line-height: 1.65;
+    }
+    a { color: inherit; }
+    .page { width: min(1080px, calc(100% - 36px)); margin: 0 auto; padding: 34px 0 72px; }
+    .hero {
+      position: relative; overflow: hidden; padding: clamp(28px, 6vw, 58px);
+      border: 1px solid rgba(255,255,255,.8); border-radius: 30px;
+      background: linear-gradient(125deg, rgba(251,250,247,.96), rgba(232,230,219,.92));
+      box-shadow: var(--shadow);
+    }
+    .hero::after {
+      content: "BUSAN"; position: absolute; right: -12px; bottom: -52px;
+      color: rgba(113,129,111,.08); font-size: clamp(6rem, 20vw, 14rem); font-weight: 850;
+      letter-spacing: -.08em; line-height: 1; pointer-events: none;
+    }
+    .eyebrow { display: flex; align-items: center; gap: 9px; color: var(--sage-deep); font-size: .75rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+    h1 { margin: 14px 0 8px; font-size: clamp(2.15rem, 6vw, 4.1rem); line-height: 1.12; letter-spacing: -.045em; font-weight: 780; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 1rem; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 25px; position: relative; z-index: 1; }
+    .chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.58); color: #686c64; font-size: .82rem; }
+    .flight-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin-top: 20px; position: relative; z-index: 1; }
+    .flight { padding: 17px 19px; border-radius: 17px; background: rgba(255,255,255,.66); border: 1px solid rgba(221,216,205,.85); }
+    .flight-label { color: var(--muted); font-size: .72rem; letter-spacing: .12em; font-weight: 800; }
+    .flight-route { display: flex; align-items: center; gap: 12px; margin: 8px 0 2px; font-size: 1.05rem; font-weight: 750; }
+    .flight-route span:nth-child(2) { color: var(--sage-deep); }
+    .flight small { color: var(--muted); }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 38px 2px 16px; }
+    .section-heading h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.02em; }
+    .section-heading p { margin: 0; color: var(--muted); font-size: .83rem; }
+    .day-nav { display: grid; grid-template-columns: repeat(4,1fr); gap: 9px; position: sticky; top: 10px; z-index: 10; padding: 8px; border: 1px solid rgba(221,216,205,.9); border-radius: 18px; background: rgba(243,240,233,.9); backdrop-filter: blur(14px); box-shadow: 0 6px 22px rgba(74,70,60,.05); }
+    .day-btn { cursor: pointer; border: 0; border-radius: 12px; padding: 12px 8px; background: transparent; color: var(--muted); font: inherit; transition: .2s ease; }
+    .day-btn strong { display: block; font-size: .94rem; color: var(--ink); }
+    .day-btn span { display: block; font-size: .72rem; }
+    .day-btn[aria-selected="true"] { background: var(--sage); color: #fff; box-shadow: 0 5px 13px rgba(113,129,111,.18); }
+    .day-btn[aria-selected="true"] strong { color: #fff; }
+    .day-panel { display: none; animation: rise .25s ease; }
+    .day-panel.active { display: block; }
+    @keyframes rise { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    .day-intro { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 25px 3px 18px; }
+    .day-kicker { color: var(--sage-deep); font-size: .75rem; font-weight: 800; letter-spacing: .15em; }
+    .day-intro h2 { margin: 4px 0 0; font-size: clamp(1.5rem, 4vw, 2rem); letter-spacing: -.04em; }
+    .day-date { white-space: nowrap; padding: 8px 13px; border-radius: 999px; background: #e4e8df; color: #697866; font-size: .78rem; font-weight: 700; }
+    .timeline { position: relative; display: grid; gap: 14px; }
+    .timeline::before { content: ""; position: absolute; left: 25px; top: 18px; bottom: 20px; width: 1px; background: var(--line); }
+    .stop { position: relative; display: grid; grid-template-columns: 52px minmax(0,1fr); gap: 13px; }
+    .stop-icon { z-index: 1; width: 52px; height: 52px; display: grid; place-items: center; border: 5px solid var(--paper); border-radius: 17px; background: var(--blue); font-size: 1.24rem; box-shadow: 0 3px 10px rgba(70,70,60,.06); }
+    .stop:nth-child(4n+2) .stop-icon { background: var(--sage); }
+    .stop:nth-child(4n+3) .stop-icon { background: var(--rose); }
+    .stop:nth-child(4n+4) .stop-icon { background: var(--mustard); }
+    .stop-card { padding: 19px 21px 18px; border: 1px solid rgba(221,216,205,.9); border-radius: var(--radius); background: rgba(251,250,247,.92); box-shadow: 0 5px 18px rgba(74,70,60,.035); min-width: 0; }
+    .stop-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+    .stop-title { margin: 0; font-size: 1.08rem; font-weight: 760; letter-spacing: -.02em; }
+    .stop-time { flex: 0 0 auto; color: var(--rose-deep); background: #f1e7e3; border-radius: 999px; padding: 4px 10px; font-size: .75rem; font-weight: 800; }
+    .stop-note { color: #74776f; font-size: .9rem; margin: 9px 0 0; white-space: pre-line; }
+    .sublist { display: grid; gap: 10px; margin-top: 13px; }
+    .subitem { padding: 12px 13px; border-radius: 13px; background: #f2f0e9; }
+    .subitem strong { display: block; font-size: .9rem; }
+    .subitem p { margin: 3px 0 0; color: #777a72; font-size: .82rem; white-space: pre-line; }
+    .map-links { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    .map-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; padding: 6px 10px; border: 1px solid #d9d8cf; border-radius: 999px; background: #fffefa; color: #68756a; font-size: .76rem; font-weight: 750; transition: .18s ease; }
+    .map-link:hover { transform: translateY(-1px); border-color: var(--sage); background: #edf0e9; }
+    .map-link.naver { color: #627a69; }
+    .map-link.google { color: #6d7e8a; }
+    .map-link.catchtable { color: #946f69; border-color: #e2cfca; background: #fbf2ef; }
+    .tag { display: inline-block; margin: 8px 6px 0 0; padding: 3px 8px; border-radius: 999px; background: #e8ebe4; color: #6e7e6c; font-size: .7rem; font-weight: 750; }
+    .note-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 14px; margin-top: 34px; }
+    .note-card { padding: 22px; border-radius: var(--radius); border: 1px solid rgba(221,216,205,.9); background: rgba(251,250,247,.8); }
+    .note-card h3 { margin: 0 0 10px; font-size: 1rem; }
+    .note-card p, .note-card li { color: #74776f; font-size: .85rem; }
+    .note-card ul { margin: 0; padding-left: 19px; }
+    .note-card li + li { margin-top: 6px; }
+    .source-note { margin-top: 26px; text-align: center; color: #96978f; font-size: .75rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tool-btn { border: 1px solid var(--line); background: rgba(255,255,255,.55); color: #71756d; border-radius: 999px; padding: 7px 11px; font: inherit; font-size: .77rem; cursor: pointer; }
+    .tool-btn:hover { background: #fff; }
+    @media (max-width: 650px) {
+      .page { width: min(100% - 22px, 600px); padding-top: 12px; }
+      .hero { border-radius: 23px; padding: 25px 20px; }
+      .flight-grid { grid-template-columns: 1fr; }
+      .day-nav { gap: 5px; padding: 5px; top: 5px; }
+      .day-btn { padding: 9px 3px; }
+      .day-btn strong { font-size: .83rem; }
+      .day-btn span { font-size: .65rem; }
+      .stop { grid-template-columns: 42px minmax(0,1fr); gap: 8px; }
+      .timeline::before { left: 20px; }
+      .stop-icon { width: 42px; height: 42px; border-width: 4px; border-radius: 14px; font-size: 1.05rem; }
+      .stop-card { padding: 15px 14px; border-radius: 16px; }
+      .stop-top { display: block; }
+      .stop-time { display: inline-block; margin-top: 7px; }
+      .note-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: white; }
+      .page { width: 100%; padding: 0; }
+      .day-nav, .toolbar { display: none; }
+      .day-panel { display: block !important; break-before: page; }
+      .hero { box-shadow: none; }
+      .stop-card, .note-card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div class="eyebrow"><span>✦</span> TRAVEL JOURNAL · SOUTH KOREA</div>
+      <h1>釜山四天三夜</h1>
+      <p class="subtitle">海風、咖啡、散步與美食。把這趟旅程，慢慢走進行程裡。</p>
+      <div class="hero-meta">
+        <span class="chip">📅 2026.12.12 — 12.15</span>
+        <span class="chip">🌊 BUSAN · KOREA</span>
+        <span class="chip">🧳 4 DAYS / 3 NIGHTS</span>
+      </div>
+      <div class="flight-grid">
+        <div class="flight">
+          <div class="flight-label">OUTBOUND · ZE988</div>
+          <div class="flight-route"><span>TPE</span><span>→</span><span>PUS</span></div>
+          <div><strong>03:00</strong> → <strong>06:15</strong></div>
+          <small>易斯達航空 · 12/12（六）</small>
+        </div>
+        <div class="flight">
+          <div class="flight-label">RETURN · ZE987</div>
+          <div class="flight-route"><span>PUS</span><span>→</span><span>TPE</span></div>
+          <div><strong>22:10</strong> → <strong>00:25</strong> <small>(+1)</small></div>
+          <small>易斯達航空 · 12/15（二）</small>
+        </div>
+      </div>
+    </header>
+
+    <div class="section-heading">
+      <div><h2>Trip Planner</h2><p>依照每天的路線，快速查看行程與地圖。</p></div>
+      <div class="toolbar"><button class="tool-btn" onclick="window.print()">⤓ 列印 / 存成 PDF</button></div>
+    </div>
+
+    <nav class="day-nav" role="tablist" aria-label="行程日期">
+      <button class="day-btn" role="tab" aria-selected="true" aria-controls="day1" data-day="day1"><strong>DAY 01</strong><span>12/12 · 六</span></button>
+      <button class="day-btn" role="tab" aria-selected="false" aria-controls="day2" data-day="day2"><strong>DAY 02</strong><span>12/13 · 日</span></button>
+      <button class="day-btn" role="tab" aria-selected="false" aria-controls="day3" data-day="day3"><strong>DAY 03</strong><span>12/14 · 一</span></button>
+      <button class="day-btn" role="tab" aria-selected="false" aria-controls="day4" data-day="day4"><strong>DAY 04</strong><span>12/15 · 二</span></button>
+    </nav>
+
+    <section class="day-panel active" id="day1" role="tabpanel">
+      <div class="day-intro"><div><div class="day-kicker">DAY 01 · EAST BUSAN</div><h2>新世界 ➝ 廣安里</h2></div><span class="day-date">12 月 12 日・星期六</span></div>
+      <div class="timeline">
+        <article class="stop"><div class="stop-icon">🏨</div><div class="stop-card">
+          <div class="stop-top"><h3 class="stop-title">飯店寄放行李</h3><span class="stop-time">抵達後</span></div>
+          <p class="stop-note">利木津巴士前往海雲臺溫泉十字路口，再前往飯店寄放行李。
+班次：07:10 / 07:50 / 08:30 · 車程約 1 小時 10 分 · ₩9,500</p>
+          <div class="sublist"><div class="subitem"><strong>搭車提醒</strong><p>GATE 5 購票、GATE 3 排隊等車；也可排隊直接刷 T-money 上車。車上約 23 個座位。若現場購票，建議一人買票、一人排隊放行李。</p></div></div>
+          <div class="map-links"><a class="map-link google" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Gimhae+International+Airport+Busan">↗ Google Maps · 金海機場</a><a class="map-link naver" target="_blank" rel="noopener" href="https://map.naver.com/p/search/김해국제공항">↗ Naver Map</a></div>
+          <div class="map-links"><a class="map-link naver" target="_blank" rel="noopener noreferrer" href="https://naver.me/xF4dY22E">↗ 飯店資訊 · Naver</a></div>
+          <div class="map-links"><a class="map-link" target="_blank" rel="noopener" href="https://www.bustago.or.kr/newweb/en/index.do">巴士購票網站 ↗</a></div>
+        </div></article>
+
+        <article class="stop"><div class="stop-icon">🍲</div><div class="stop-card">
+          <div class="stop-top"><h3 class="stop-title">早餐：豬肉湯飯</h3><span class="stop-time">早餐</span></div>
+          <div class="sublist">
+            <div class="subitem"><strong>密陽血腸豬肉湯飯 海雲臺店</strong><p>營業時間：24 小時</p><div class="map-links" data-place="密陽血腸豬肉湯飯 海雲臺店 Busan" data-google="https://maps.app.goo.gl/fFoEMGpSHFqzw1c29?g_st=ic" data-naver="https://naver.me/GT4NZ8Fu"></div></div>
+            <div class="subitem"><strong>水邊最高豬肉湯飯 海雲臺店</strong><p>營業時間：24 小時</p><div class="map-links" data-place="水邊最高豬肉湯飯 海雲臺店 Busan" data-google="https://maps.app.goo.gl/FAYrNqqjLECatAJ4A?g_st=ic" data-naver="https://naver.me/FJOuVjLF"></div></div>
+            <div class="subitem"><strong>水邊最高豬肉湯飯 新世界店</strong><p>營業時間：08:00–21:40 · 可考慮豬頸肉、血腸</p><div class="map-links" data-place="水邊最高豬肉湯飯 新世界店 Busan" data-google="https://maps.app.goo.gl/oE2UQD1jRVV4NoEF9?g_st=ic" data-naver="https://naver.me/GCJmCZMs"></div><div class="map-links"><a class="map-link naver" target="_blank" rel="noopener noreferrer" href="https://naver.me/5RAvX3j6">↗ Naver Map（備用連結）</a></div></div>
+          </div>
+        </div></article>
+
+        <article class="stop"><div class="stop-icon">♨️</div><div class="stop-card">
+          <div class="stop-top"><h3 class="stop-title">SPA LAND</h3><span class="stop-time">09:30</span></div>
+          <p class="stop-note">可直接搭 Uber。原筆記標註 VBP 免費（紫區）。建議 09:00 開門後入場、補眠休息；出地鐵站後依 Gate 4 指示前往。</p>
+          <div class="sublist"><div class="subitem"><strong>入場與館內提醒</strong><p>免費入場 4 小時，可設鬧鐘提醒。館內消費 ₩10,000 可延長至 6 小時。可留意是否能免費寄放行李；館內有泡麵區、點心吧與韓式料理餐廳。</p></div></div>
+          <div class="map-links" data-place="SPA LAND Centum City Busan" data-google="https://maps.app.goo.gl/Qq1n7JtaRKcrfMN4A?g_st=ic" data-naver="https://naver.me/5re1vWh0"></div>
+        </div></article>
+
+        <article class="stop"><div class="stop-icon">🏢</div><div class="stop-card">
+          <div class="stop-top"><h3 class="stop-title">新世界百貨 Centum City</h3><span class="stop-time">10:30–20:30</span></div>
+          <p class="stop-note">逛街時間彈性安排。吃：巨大牛骨湯（僅現場候位）。營業時間筆記：五～日 10:30–20:30。</p>
+          <div class="sublist"><div class="subitem"><strong>巨大牛骨湯（店家地圖）</strong><p>僅現場候位 · 營業時間筆記：五～日 10:30–20:30</p><div class="map-links" data-google="https://www.google.com/maps/search/?api=1&query=%EA%B1%B0%EB%8C%80%EA%B3%B0%ED%83%95+%EC%8B%A0%EC%84%B8%EA%B3%84%EB%B0%B1%ED%99%94%EC%A0%90+%EC%84%BC%ED%85%80%EC%8B%9C%ED%8B%B0%EC%A0%90" data-naver="https://map.naver.com/p/entry/place/1753843791"></div></div><div class="subitem"><strong>會員與退稅提醒</strong><p>記得先到 3 樓辦會員卡；依 Tax Refund 指標至櫃檯，出示護照申辦。筆記：每人送 2 杯飲料，可至同樓層 Members Bar 兌換；每月 5 次 95 折優惠。</p></div></div>
+          <div class="map-links" data-place="Shinsegae Department Store Centum City Busan"></div>
+        </div></article>
+
+        <article class="stop"><div class="stop-icon">🎄</div><div class="stop-card">
+          <div class="stop-top"><h3 class="stop-title">釜山聖誕村</h3><span class="stop-time">11:00–22:00</span></div>
+          <p class="stop-note">現場再決定是否購票。週末日間票／週末星光票：NT$171／NT$220。日間票 15:00 前入場可一路停留至 22:00。</p>
+          <div class="map-links" data-place="Busan Christmas Village 부산 크리스마스 빌리지" data-google="https://maps.app.goo.gl/KvWQRw79FtajD4x78?g_st=ic" data-naver="https://naver.me/xYNw24Qi"></div>
+          <div class="map-links"><a class="map-link" target="_blank" rel="noopener" href="https://s.klook.com/c/4wVQaWrJw6">2026 釜山聖誕村門票 ↗</a></div><div class="map-links"><a class="map-link" target="_blank" rel="noopener noreferrer" href="https://www.marketchango.com/CHRISTMAS_VILLAGE_BUSAN_2026?utm_source=chatgpt.com">活動官網 ↗</a></div>
+        </div></article>
+
+        <article class="stop"><div class="stop-icon">☕</div><div class="stop-card">
+          <div class="stop-top"><h3 class="stop-title">廣安里散步・咖啡與逛街</h3><span class="stop-time">午後</span></div>
+          <div class="sublist">
+            <div class="subitem"><strong>CONEING CREAMERY</strong><p>Gelato · 12:00–22:00</p><div class="map-links" data-place="CONEING CREAMERY Gwangalli Busan" data-google="https://www.google.com/maps/search/?api=1&query=%EC%BD%94%EB%8B%9D%20%ED%81%AC%EB%A6%AC%EB%A8%B8%EB%A6%AC%20%EA%B4%91%EC%95%88%EB%A6%AC%20%EB%B6%80%EC%82%B0" data-naver="https://naver.me/GFBvtTdb"></div></div>
+            <div class="subitem"><strong>MY FAVORITE COOKIE</strong><p>軟餅乾 · 11:00–19:00</p><div class="map-links" data-place="MY FAVORITE COOKIE Gwangalli Busan" data-google="https://www.google.com/maps/search/?api=1&query=%EB%A7%88%EC%9D%B4%ED%8E%98%EC%9D%B4%EB%B3%B4%EB%A6%BF%EC%BF%A0%ED%82%A4%20%EA%B4%91%EC%95%88%EB%A6%AC%20%EB%B6%80%EC%82%B0" data-naver="https://naver.me/Gn0y6kaP"></div></div>
+            <div class="subitem"><strong>自然島鹽麵包</strong><p>09:00–22:00 · 限購一袋 4 個，₩12,000</p><div class="map-links" data-place="自然島鹽麵包 Gwangalli Busan" data-google="https://www.google.com/maps/search/?api=1&query=%EC%9E%90%EC%97%B0%EB%8F%84%EC%86%8C%EA%B8%88%EB%B9%B5%20%EC%9E%90%EC%97%B0%EB%8F%84%EC%95%88%20%EA%B4%91%EC%95%88%EB%A6%AC%20%EB%B6%80%EC%82%B0" data-naver="https://naver.me/5vJGkdtj"></div></div>
+            <div class="subitem"><strong>La feuille</strong><p>麵包店 · 09:00–23:30</p><div class="map-links" data-place="La feuille Gwangalli Busan" data-google="https://www.google.com/maps/search/?api=1&query=%EB%9D%BC%ED%91%B4%EC%9C%A0%20%EA%B4%91%EC%95%88%EC%A0%90%20%EB%B6%80%EC%82%B0" data-naver="https://naver.me/5EUZ755T"></div></div>
+            <div class="subitem"><strong>Seatown Bakery</strong><p>甜點店 · 12:00–17:30 · 可 APP 遠端候位，筆記標註 12:00 可開始候位。</p><div class="map-links" data-place="Seatown Bakery Gwangalli Busan" data-google="https://maps.app.goo.gl/qZr2SeTqN5THrK9e6?g_st=ic" data-naver="https://naver.me/FYrOXNoP"></div><div class="map-links"><a class="map-link catchtable" target="_blank" rel="noopener noreferrer" href="https://www.catchtable.net/zh-TW/shop/seatownbakery">↗ Catchtable 遠端候位</a></div></div>
+            <div class="subitem"><strong>SENTICA</strong><p>釜山小眾香氛品牌 · 09:00–23:30</p><div class="map-links" data-place="SENTICA Gwangalli Busan" data-google="https://www.google.com/maps/search/?api=1&query=%EC%84%BC%ED%8B%B0%EC%B9%B4%20%EA%B4%91%EC%95%88%20%EB%B6%80%EC%82%B0" data-naver="https://naver.me/5PlRgSE4"></div></div>
+            <div class="subitem"><strong>Millac The Market</strong><p>市集 · 10:00–00:00</p><div class="map-links" data-place="Millac The Market Busan" data-google="https://www.google.com/maps/search/?api=1&query=%EB%B0%80%EB%9D%BD%EB%8D%94%EB%A7%88%EC%BC%93%20%EB%B6%80%EC%82%B0" data-naver="https://naver.me/Fuz5ZqYE"></div></div>
+          </div>
+        </div></article>
+
+        <article class="stop"><div class="stop-icon">🍽️</div><div class="stop-card">
+          <div class="stop-top"><h3 class="stop-title">廣安里晚餐</h3><span class="stop-time">19:00</span></div>
+          <div class="sublist">
+            <div class="subitem"><strong>83獬豸 廣安里店</strong><p>烤肉 · 可 APP 候位 · 筆記：18:00 可開始遠端候位</p><div class="map-links" data-place="83獬豸 廣安里店 Busan"></div><div class="map-links"><a class="map-link catchtable" target="_blank" rel="noopener noreferrer" href="https://www.catchtable.net/zh-TW/shop/83haechi_gwanganri">↗ Catchtable 遠端候位</a></div></div>
+            <div class="subitem"><strong>豚笑 廣安店</strong><p>炸豬排 · 可 APP 候位 · 筆記：11:00 可開始遠端候位</p><div class="map-links" data-place="豚笑 廣安店 Busan"></div><div class="map-links"><a class="map-link catchtable" target="_blank" rel="noopener noreferrer" href="https://www.catchtable.net/zh-TW/explore/shop/tonshou__gwangan">↗ Catchtable 遠端候位</a></div></div>
+            <div class="subitem"><strong>水邊最高豬肉湯飯 本店</strong><p>24 小時</p><div class="map-links" data-place="水邊最高豬肉湯飯 本店 Busan" data-google="https://maps.app.goo.gl/FAYrNqqjLECatAJ4A?g_st=ic" data-naver="https://naver.me/FJOuVjLF"></div></div>
+            <div class="subitem"><strong>松軒家</strong><p>烤牛肉餅 · 僅現場候位 · 11:00–20:00</p><div class="map-links" data-place="松軒家 Busan"></div><p class="stop-note">地圖連結待確認：更新版筆記在此店家下方重複列出 SENTICA 的地圖連結。</p></div>
+          </div>
+        </div></article>
+
+        <article class="stop"><div class="stop-icon">✨</div><div class="stop-card">
+          <div class="stop-top"><h3 class="stop-title">廣安里無人機燈光秀</h3><span class="stop-time">21:00</span></div>
+          <p class="stop-note">免費。冬季（10–2 月）每週六兩場：19:00、21:00，每場約 10 分鐘。</p>
+          <div class="map-links" data-place="Gwangalli Drone Light Show Busan" data-google="https://maps.app.goo.gl/RC5vibXwanRuf6177?g_st=ic" data-naver="https://naver.me/551CsDjP"></div>
+        </div></article>
+
+        <article class="stop"><div class="stop-icon">🍸</div><div class="stop-card">
+          <div class="stop-top"><h3 class="stop-title">Corduroy fellaz 酒吧</h3><span class="stop-time">21:30</span></div>
+          <p class="stop-note">看完無人機表演後前往。營業時間：19:00–03:00（隔日）。</p>
+          <div class="map-links" data-place="Corduroy fellaz Busan" data-google="https://maps.app.goo.gl/wsiGrTgiDybi1Zvt5?g_st=ic" data-naver="https://naver.me/xeFQpoKQ"></div>
+        </div></article>
+
+        <article class="stop"><div class="stop-icon">🍗</div><div class="stop-card">
+          <div class="stop-top"><h3 class="stop-title">宵夜：炸雞</h3><span class="stop-time">晚間</span></div>
+          <div class="sublist">
+            <div class="subitem"><strong>PURADAK CHICKEN</strong><p>筆記推薦：玉米起司／黑蒜醬油（IU 炸雞）。營業時間：週六 13:00–00:00；週日～週二至 23:30。</p><div class="map-links" data-place="PURADAK CHICKEN Gwangalli Busan" data-google="https://www.google.com/maps/search/?api=1&query=PURADAK+CHICKEN+Busan" data-naver="https://map.naver.com/p/search/%ED%91%B8%EB%9D%BC%EB%8B%AD%EC%B9%98%ED%82%A8%20%EB%B6%80%EC%82%B0"></div></div>
+            <div class="subitem"><strong>60鷄炸雞 海雲臺店</strong><p>筆記：點無骨的都是算雞胸肉。營業時間：12:00–01:10（隔日）。</p><div class="map-links" data-place="60계 치킨 해운대점 Busan" data-google="https://www.google.com/maps/search/?api=1&query=60%EA%B3%84%EC%B9%98%ED%82%A8+%ED%95%B4%EC%9A%B4%EB%8C%80%EC%A0%90" data-naver="https://map.naver.com/p/search/60%EA%B3%84%EC%B9%98%ED%82%A8%20%ED%95%B4%EC%9A%B4%EB%8C%80%EC%A0%90"></div></div>
+          </div>
+        </div></article>
+      </div>
+    </section>
+
+    <section class="day-panel" id="day2" role="tabpanel">
+      <div class="day-intro"><div><div class="day-kicker">DAY 02 · OLD TOWN & YEONGDO</div><h2>甘川洞 ➝ 南浦洞 ➝ 影島</h2></div><span class="day-date">12 月 13 日・星期日</span></div>
+      <div class="timeline">
+        <article class="stop"><div class="stop-icon">🍳</div><div class="stop-card"><div class="stop-top"><h3 class="stop-title">早餐：Working Holiday</h3><span class="stop-time">08:00</span></div><p class="stop-note">現場候位 · 營業時間：08:00–21:30</p><div class="map-links" data-place="Working Holiday Busan cafe" data-google="https://maps.app.goo.gl/7PZ3zgEC6wcHQTNCA?g_st=ic" data-naver="https://naver.me/xcgj6rjr"></div></div></article>
+        <article class="stop"><div class="stop-icon">🏘️</div><div class="stop-card"><div class="stop-top"><h3 class="stop-title">甘川洞文化村</h3><span class="stop-time">11:00–12:00</span></div><p class="stop-note">交通筆記車程約 1.5 小時：海雲臺站搭地鐵 2 號線至西面站，轉 1 號線至土城站。從土城站 6 號出口右轉，步行約 3 分鐘至釜山大學醫院旁公車站，搭沙下區 1-1、西區 2 或西區 2-2。</p><div class="sublist"><div class="subitem"><strong>抵達方式</strong><p>公車於甘亭小學（감정초등학교）下車，車程約 10 分鐘，車資 ₩1,550／人。或從土城站搭計程車至甘川文化村入口，約 1.2 公里、3 分鐘，約 ₩5,000–6,000。</p></div><div class="subitem"><strong>想看／體驗</strong><p>小王子彩繪壁畫、手翻書體驗。</p></div></div><div class="map-links" data-place="Gamcheon Culture Village Busan"></div></div></article>
+        <article class="stop"><div class="stop-icon">🛍️</div><div class="stop-card"><div class="stop-top"><h3 class="stop-title">南浦洞商圈</h3><span class="stop-time">午後</span></div><p class="stop-note">逛街路線：BIFF 街、富平易拉罐市場、札嘎其市場。</p><div class="map-links" data-place="Nampo-dong Busan"></div><div class="map-links" data-place="BIFF Square Busan"></div><div class="map-links" data-place="Bupyeong Kkangtong Market Busan"></div><div class="map-links" data-place="Jagalchi Market Busan"></div></div></article>
+        <article class="stop"><div class="stop-icon">🍲</div><div class="stop-card"><div class="stop-top"><h3 class="stop-title">南浦洞午餐</h3><span class="stop-time">午餐</span></div><div class="sublist"><div class="subitem"><strong>海田烤腸</strong><p>僅現場候位／電話預約 · 營業時間：12:00–05:00（隔日）</p><div class="map-links" data-place="해전곱창 Busan Nampo" data-google="https://maps.app.goo.gl/kG3v4MErSKn1ABpo7?g_st=ic" data-naver="https://naver.me/xCjH9DH4"></div></div><div class="subitem"><strong>李在模披薩</strong><p>可 APP 遠端候位 · 營業時間：12:00–05:00（隔日）</p><div class="map-links" data-place="Lee Jae Mo Pizza Busan" data-google="https://maps.app.goo.gl/2aUy75njDHWMX3Dc9?g_st=ic" data-naver="https://naver.me/xONo8oOS"></div><div class="map-links"><a class="map-link catchtable" target="_blank" rel="noopener noreferrer" href="https://www.catchtable.net/zh-TW/shop/leejaemo">↗ Catchtable 遠端候位</a></div></div></div></div></article>
+        <article class="stop"><div class="stop-icon">🖼️</div><div class="stop-card"><div class="stop-top"><h3 class="stop-title">ARTE MUSEUM</h3><span class="stop-time">約 2 小時</span></div><p class="stop-note">原筆記標註 VBP 免費（藍區）。營業時間：10:00–20:00。從南浦洞搭計程車約 10 分鐘。旁邊有 P.ARK CAFE & Bakery 可順路逛逛。</p><div class="map-links" data-place="ARTE MUSEUM BUSAN"></div><div class="map-links" data-place="P.ARK CAFE Bakery Busan"></div></div></article>
+        <article class="stop"><div class="stop-icon">🍖</div><div class="stop-card"><div class="stop-top"><h3 class="stop-title">海雲台晚餐候選</h3><span class="stop-time">晚餐</span></div><div class="sublist"><div class="subitem"><strong>母牛肋排家</strong><p>假日只能現場排 · 11:30–14:00、17:00–22:00</p><div class="map-links" data-place="母牛肋排家 海雲台 Busan" data-google="https://maps.app.goo.gl/yroG7vDz4kJMTwGr5?g_st=ic" data-naver="https://naver.me/5Mvi8590"></div></div><div class="subitem"><strong>尾浦家 醬蟹</strong><p>僅能現場候位 · Last order 20:00</p><div class="map-links" data-place="尾浦家 醬蟹 Busan" data-google="https://maps.app.goo.gl/bKSWXpAdqrDqimG49?g_st=ic" data-naver="https://naver.me/xRgFjUaU"></div></div><div class="subitem"><strong>Solsot 釜飯 海理團路</strong><p>僅能現場候位 · 11:00–21:00 · Last order 20:30</p><div class="map-links" data-place="Solsot 海理團路 Busan" data-google="https://maps.app.goo.gl/YQRueWEh8jnVg4be8?g_st=ic" data-naver="https://naver.me/51uKO1OC"></div></div><div class="subitem"><strong>味贊王鹽烤肉</strong><p>可 Naver 預約（兩週前）或現場候位 · 11:30–23:00</p><div class="map-links" data-place="味贊王鹽烤肉 海雲台 Busan" data-google="https://maps.app.goo.gl/xGdGTRHAzkqDCCrJ6?g_st=ic" data-naver="https://naver.me/GHL0dX3k"></div></div></div></div></article>
+      </div>
+    </section>
+
+    <section class="day-panel" id="day3" role="tabpanel">
+      <div class="day-intro"><div><div class="day-kicker">DAY 03 · HAEUNDAE COAST</div><h2>海雲台 ➝ 青沙浦 ➝ 松亭</h2></div><span class="day-date">12 月 14 日・星期一</span></div>
+      <div class="timeline">
+        <article class="stop"><div class="stop-icon">🥣</div><div class="stop-card"><div class="stop-top"><h3 class="stop-title">海雲台早餐：大海鮑魚粥</h3><span class="stop-time">09:00</span></div><p class="stop-note">可 APP 候位 · 營業時間：07:00–14:30</p><div class="map-links" data-place="大海鮑魚粥 海雲台 Busan" data-google="https://maps.app.goo.gl/v8nmQcP3MGgYKVtw7?g_st=ic" data-naver="https://naver.me/GJZHsmZa"></div></div></article>
+        <article class="stop"><div class="stop-icon">🚃</div><div class="stop-card"><div class="stop-top"><h3 class="stop-title">天空膠囊列車</h3><span class="stop-time">10:30</span></div><p class="stop-note">尾浦站 ➝ 青沙浦，車程約 30 分鐘。已購買 KKday 10:30 尾浦出發兩人座兩張。</p><div class="sublist"><div class="subitem"><strong>購票備忘</strong><p>官網每週二上午 07:00（韓國時間）開放 4 週後的一週門票。筆記記錄：11/17（二）07:00 搶票；官網 ₩60,000／4 人；KKday TWD 1,231／2 人，一次只能下單一組兩人票。</p></div></div><div class="map-links" data-place="Haeundae Blueline Park Mipo Station Busan"></div><div class="map-links"><a class="map-link" target="_blank" rel="noopener noreferrer" href="https://www.bluelinepark.com/chn/booking.do#">天空膠囊列車官網 ↗</a><a class="map-link" target="_blank" rel="noopener noreferrer" href="https://lizzzstyle.tw/sky-capsule/#rtoc-5">搭乘攻略 ↗</a></div></div></article>
+        <article class="stop"><div class="stop-icon">📷</div><div class="stop-card"><div class="stop-top"><h3 class="stop-title">青沙浦散策</h3><span class="stop-time">上午</span></div><p class="stop-note">青沙浦天空步道、韓版灌籃高手平交道、紅白燈塔。找一間海景咖啡廳或麵包店休息。</p><div class="map-links" data-place="Cheongsapo Busan"></div><div class="map-links" data-place="Cheongsapo Daritdol Observatory Busan"></div></div></article>
+        <article class="stop"><div class="stop-icon">🚋</div><div class="stop-card"><div class="stop-top"><h3 class="stop-title">海岸列車：踏石觀景台 ➝ 松亭</h3><span class="stop-time">12:42 / 12:59 / 13:12 / 13:42</span></div><p class="stop-note">車程約 10 分鐘。依當日班次與現場狀況調整。</p><div class="map-links"><a class="map-link" target="_blank" rel="noopener noreferrer" href="https://www.bluelinepark.com/eng/traintime.do">海岸列車時刻表 ↗</a></div><div class="map-links" data-place="Daritdol Observatory Station Busan"></div><div class="map-links" data-place="Songjeong Station Busan"></div></div></article>
+        <article class="stop"><div class="stop-icon">🏎️</div><div class="stop-card"><div class="stop-top"><h3 class="stop-title">Skyline Luge</h3><span class="stop-time">午後</span></div><p class="stop-note">營業時間：10:00–18:00。松亭站搭計程車約 10 分鐘內。</p><div class="map-links" data-place="Skyline Luge Busan"></div></div></article>
+        <article class="stop"><div class="stop-icon">🛍️</div><div class="stop-card"><div class="stop-top"><h3 class="stop-title">釜山樂天 Outlet</h3><span class="stop-time">午後</span></div><p class="stop-note">逛街購物。Lotte Mart 就在 Outlet 旁邊。</p><div class="map-links" data-place="Lotte Premium Outlet Dongbusan Busan"></div><div class="map-links" data-place="Lotte Mart Dongbusan Busan"></div></div></article>
+        <article class="stop"><div class="stop-icon">🚃</div><div class="stop-card"><div class="stop-top"><h3 class="stop-title">海岸列車：松亭 ➝ 尾浦／海雲台</h3><span class="stop-time">最晚 19:00</span></div><p class="stop-note">車程約 25 分鐘。筆記記錄末班車 19:00，出發前請再確認當日班次。</p><div class="map-links" data-place="Songjeong Station Busan"></div><div class="map-links" data-place="Mipo Station Busan"></div></div></article>
+        <article class="stop"><div class="stop-icon">🥩</div><div class="stop-card"><div class="stop-top"><h3 class="stop-title">海雲台晚餐：母牛肋排家</h3><span class="stop-time">晚餐</span></div><p class="stop-note">原行程備註：遠端訂位。</p><div class="map-links" data-place="母牛肋排家 海雲台 Busan" data-google="https://maps.app.goo.gl/yroG7vDz4kJMTwGr5?g_st=ic" data-naver="https://naver.me/5Mvi8590"></div></div></article>
+      </div>
+    </section>
+
+    <section class="day-panel" id="day4" role="tabpanel">
+      <div class="day-intro"><div><div class="day-kicker">DAY 04 · CITY & DEPARTURE</div><h2>海雲台 ➝ 田浦 ➝ 西面 ➝ 機場</h2></div><span class="day-date">12 月 15 日・星期二</span></div>
+      <div class="timeline">
+        <article class="stop"><div class="stop-icon">🏖️</div><div class="stop-card"><div class="stop-top"><h3 class="stop-title">海雲台海灘／海理團路散步</h3><span class="stop-time">上午</span></div><p class="stop-note">12:00 退房並寄放行李。海雲台地鐵站 5 號出口有寄物櫃。</p><div class="map-links" data-place="Haeundae Beach Busan"></div><div class="map-links" data-place="Hae리단길 Haeridan-gil Busan"></div><div class="map-links" data-place="Haeundae Station Busan"></div></div></article>
+        <article class="stop"><div class="stop-icon">☕</div><div class="stop-card"><div class="stop-top"><h3 class="stop-title">田浦咖啡街</h3><span class="stop-time">午後</span></div><p class="stop-note">文青小店、早午餐、咖啡與逛街。</p><div class="map-links" data-place="Jeonpo Cafe Street Busan"></div></div></article>
+        <article class="stop"><div class="stop-icon">🛍️</div><div class="stop-card"><div class="stop-top"><h3 class="stop-title">西面地下街／樂天百貨</h3><span class="stop-time">午後</span></div><p class="stop-note">帶著行李前往西面，最後採買補貨。可吃西面豬肉湯飯、路邊魚板或辣炒年糕。</p><div class="map-links" data-place="Seomyeon Underground Shopping Center Busan"></div><div class="map-links" data-place="Lotte Department Store Busan Main Store Seomyeon"></div></div></article>
+        <article class="stop"><div class="stop-icon">🍽️</div><div class="stop-card"><div class="stop-top"><h3 class="stop-title">晚餐</h3><span class="stop-time">出發前</span></div><p class="stop-note">尚未指定店家，可在西面一帶彈性安排。</p><div class="map-links" data-place="Seomyeon Busan restaurants"></div></div></article>
+        <article class="stop"><div class="stop-icon">🚕</div><div class="stop-card"><div class="stop-top"><h3 class="stop-title">前往金海機場</h3><span class="stop-time">19:00 前離開西面</span></div><p class="stop-note">最晚 19:00 前從西面出發前往機場，預留交通與報到時間。</p><div class="map-links" data-place="Seomyeon Busan"></div><div class="map-links" data-place="Gimhae International Airport Busan"></div></div></article>
+        <article class="stop"><div class="stop-icon">✈️</div><div class="stop-card"><div class="stop-top"><h3 class="stop-title">搭機返台</h3><span class="stop-time">22:10 起飛</span></div><p class="stop-note">ZE987 · PUS 22:10 ➝ TPE 00:25（12/16）</p></div></article>
+      </div>
+    </section>
+
+    <div class="note-grid">
+      <section class="note-card">
+        <h3>🧳 旅途小抄</h3>
+        <ul>
+          <li><strong>找行李寄放：</strong>打開 Naver Map，搜尋「물품보관함」。</li>
+          <li><strong>找廁所：</strong>在 Naver Map 搜尋「개방화장실」，點入地點後選「路線」及「步行」。</li>
+          <li><strong>廁所 App：</strong>급해、Kore Restroom。</li>
+        </ul>
+      </section>
+      <section class="note-card">
+        <h3>🗺️ 地圖使用方式</h3>
+        <p>更新版行程筆記有提供直接地圖連結的景點，已優先換成原始 Google Maps／Naver Map URL；未提供直接連結的地點則使用店名搜尋入口。開啟後請再核對店名與分店。</p>
+        <p style="margin-bottom:0">航班、營業時間、候位開放時間及交通班次以出發前與現場公告為準。</p>
+      </section>
+    </div>
+    <p class="source-note">Made for your Busan days · Morandi planner edition</p>
+  </main>
+  <script>
+    // Prefer exact Google Maps / Naver Map URLs from the updated itinerary Markdown.
+    // Use search links only for locations without a direct URL in the source file.
+    document.querySelectorAll('[data-place]').forEach((container) => {
+      const place = container.dataset.place;
+      const google = container.dataset.google || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
+      const naver = container.dataset.naver || `https://map.naver.com/p/search/${encodeURIComponent(place)}`;
+      container.classList.add('map-links');
+      container.innerHTML = `
+        <a class="map-link google" href="${google}" target="_blank" rel="noopener noreferrer">↗ Google Maps</a>
+        <a class="map-link naver" href="${naver}" target="_blank" rel="noopener noreferrer">↗ Naver Map</a>
+      `;
+    });
+
+    // Render direct map links for itinerary entries that have exact URLs but no search fallback.
+    document.querySelectorAll('.map-links[data-google], .map-links[data-naver]').forEach((container) => {
+      if (container.hasAttribute('data-place')) return;
+      const google = container.dataset.google;
+      const naver = container.dataset.naver;
+      container.innerHTML = `
+        ${google ? `<a class="map-link google" href="${google}" target="_blank" rel="noopener noreferrer">↗ Google Maps</a>` : ''}
+        ${naver ? `<a class="map-link naver" href="${naver}" target="_blank" rel="noopener noreferrer">↗ Naver Map</a>` : ''}
+      `;
+    });
+
+    // Day tabs
+    const tabs = [...document.querySelectorAll('.day-btn')];
+    const panels = [...document.querySelectorAll('.day-panel')];
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.day;
+        tabs.forEach((item) => item.setAttribute('aria-selected', String(item === tab)));
+        panels.forEach((panel) => panel.classList.toggle('active', panel.id === target));
+        window.scrollTo({ top: document.querySelector('.day-nav').offsetTop - 12, behavior: 'smooth' });
+      });
+    });
+  </script>
+</body>
+</html>
